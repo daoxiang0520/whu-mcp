@@ -26,6 +26,7 @@ import base64
 import hashlib
 import hmac as _hmac
 import json
+import os
 import time
 import uuid
 
@@ -37,6 +38,7 @@ from Cryptodome.Util.Padding import unpad
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 BASE_URL = "https://seat.lib.whu.edu.cn"
+CA_BUNDLE = os.environ.get("WHU_LIBRARY_CA_BUNDLE", False)
 
 LIBRARY_IDS = {
     "总馆":     "1812737769937670144",
@@ -97,7 +99,7 @@ class LibrarySession:
         self.token = token
         self.hmac_key = decrypt_hmac_key(hmac_key_encrypted)
         self.session = requests.Session()
-        self.session.verify = False
+        self.session.verify = CA_BUNDLE
         self.session.headers.update({
             "Content-Type": "application/json;charset=UTF-8",
             "token": token,
@@ -188,7 +190,7 @@ class LibrarySession:
         要求: CASTGC 票据仍有效（CAS 登录后几小时内有效）
         """
         sess = requests.Session()
-        sess.verify = False
+        sess.verify = CA_BUNDLE
         sess.cookies.set("CASTGC", castgc, domain="cas.whu.edu.cn", path="/authserver")
 
         # Step 1: CAS → 图书馆 OAuth → JWT
